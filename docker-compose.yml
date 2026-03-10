@@ -1,0 +1,36 @@
+version: '3.8'
+
+services:
+  db:
+    image: postgres:15
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    # VULN-01 CORRIGIDA: porta 5432 NÃO exposta ao host em produção
+    # Em desenvolvimento, descomente a linha abaixo apenas se necessário:
+    # ports:
+    #   - "127.0.0.1:5432:5432"   # bind somente ao localhost se precisar expor
+    networks:
+      - internal
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./postgres/init.sql:/docker-entrypoint-initdb.d/init.sql
+
+  #app:
+  #  build: .
+  #  env_file:
+  #    - .env
+  #  depends_on:
+  #    - db
+  #  ports:
+  #    - "3000:3000"
+  #  networks:
+  #    - internal
+
+networks:
+  internal:
+    driver: bridge
+
+volumes:
+  pgdata:
